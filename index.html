@@ -493,6 +493,8 @@ html:not([data-lang="zh"]) .lseg [data-setlang="en"],html[data-lang="zh"] .lseg 
 .search svg{width:17px;height:17px;flex:none;color:var(--ink)}
 .search input{flex:1;min-width:0;border:0;background:none;font:15px var(--f-body);color:var(--ink);outline:none}
 .search input::placeholder{color:var(--muted)}
+/* iPhone zooms the whole page into any field with text under 16px, which pushes the page sideways; keep fields at 16px on touch screens */
+@media (pointer:coarse){input,select,textarea,.search input,.search[data-s] input,.cmp-pick select{font-size:16px!important}}
 .search .lead{display:none;flex:none}
 .search[data-s="a"]{border-bottom:1px solid var(--ink);height:44px;padding:0 2px}
 .search[data-s="a"] input{font:15px var(--f-body);letter-spacing:.01em}
@@ -3665,6 +3667,8 @@ function workRefsHTML(d){ return `<ul>
 let srcDone=false;
 function renderSrcWorks(){ if(srcDone) return; srcDone=true;
   document.getElementById('srcworks').innerHTML=[...WD].sort((a,b)=>a.y-b.y).map(d=>`<div class="sw-item" id="src-${d.id}"><p class="sw-t"><a href="#${d.id}">${d.tz?B(esc(d.te),esc(d.tz.replace('（暫譯）',''))):esc(d.te)}</a><span>${esc(d.ae)} · ${esc(d.yr)}</span></p>${workRefsHTML(d)}</div>`).join(''); }
+/* image proportions, so the image box keeps its shape before the picture loads */
+const IMGAR={"image105.jpg": "960/903", "image106.jpg": "960/763", "image107.jpg": "960/828", "image108.jpg": "960/779", "image109.jpg": "724/960", "image110.jpg": "960/752", "image111.jpg": "960/762", "image112.jpg": "960/666", "image113.jpg": "742/960", "image114.jpg": "960/908", "image115.jpg": "774/960", "image116.jpg": "960/818", "image117.jpg": "960/772", "image118.jpg": "714/960", "a5.jpg": "960/624", "a6.jpg": "960/582", "a8.jpg": "851/1100", "a10.jpg": "720/960", "a11.jpg": "765/960", "a12.jpg": "960/718", "a14.jpg": "960/803", "a16.jpg": "672/960", "a31.jpg": "960/777"};
 function renderWork(id){
   const order=[...WD].sort((a,b)=>a.y-b.y), i=order.findIndex(d=>d.id===id), d=order[i];
   const prev=order[i-1], next=order[i+1];
@@ -3673,7 +3677,7 @@ function renderWork(id){
   const say= st&&st.k!=='ana' ? `<p class="wsay">${st.parts.map(p=>typeof p==='string'?esc(p):'').join(' ').replace(/\s+/g,' ').trim()}</p><p class="wsayzh">${ZH[id]||''}</p>` : '';
   document.getElementById('workpage').dataset.id=id;
   document.getElementById('workpage').innerHTML = `
-  ${d.img?`<figure class="wfig${ZOOM[d.id]?' zz':''}"><img src="img/${d.img}" alt="${esc(d.te)}, ${esc(d.ae)}">${ZOOM[d.id]?zzHTML(d.id):''}
+  ${d.img?`<figure class="wfig${ZOOM[d.id]?' zz':''}"><img src="img/${d.img}"${IMGAR[d.img]?` style="aspect-ratio:${IMGAR[d.img]}"`:''} alt="${esc(d.te)}, ${esc(d.ae)}">${ZOOM[d.id]?zzHTML(d.id):''}
     <figcaption>${esc(d.imgCredit)}${d.imgLink?` · <a href="${d.imgLink}" target="_blank" rel="noopener">${B('Image source','圖片來源')}<i class="ne" aria-hidden="true"></i></a>`:''}</figcaption></figure>`
   : `<div class="wnoimg">${lblHTML(d,'l',d.imgLink?`<a class="go" href="${d.imgLink}" target="_blank" rel="noopener">${linkText(d.imgLink)}<i class="ne" aria-hidden="true"></i></a>`:d.exhLink?`<a class="go" href="${d.exhLink}" target="_blank" rel="noopener">${d.acc?`${B(`Read the exhibition label (PDF, p. ${d.exhPage})`,`閱讀展覽說明（PDF，第 ${d.exhPage} 頁）`)}<i class="ne" aria-hidden="true"></i>`:B('See the exhibition page','查看展覽頁面')+'<i class="ne" aria-hidden="true"></i>'}</a>`:'')}</div>`}
   <header class="whead">
