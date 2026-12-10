@@ -133,8 +133,15 @@ html.locked,html.locked body{overflow:hidden}
 .zzdot::before,.zd::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--accent);border:2px solid #fff;animation:zpulse 2.2s infinite}
 @keyframes zpulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}70%,100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
 .zzgo{position:absolute;left:10px;bottom:10px;border:0;background:rgba(20,21,22,.72);color:#fff;font-size:13px;padding:7px 13px;border-radius:99px;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.zov{position:fixed;inset:0;z-index:70;background:#141516;display:grid;grid-template-rows:minmax(0,1fr) auto;opacity:0;transition:opacity .25s}
-.zov.on{opacity:1}
+.zov{position:fixed;inset:0;z-index:70;background:transparent;display:grid;grid-template-rows:minmax(0,1fr) auto;transition:background-color .45s}
+.zov.on{background:#141516}
+/* opening: the painting flies from its spot on the work page, the note sheet slides up, the dots arrive last */
+.zcv.fly{transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.zsheet,.zx{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.zov:not(.on) .zsheet{transform:translateY(100%)}
+.zov:not(.on) .zx,.zov:not(.on) .zdots{opacity:0}
+.zov.on .zx{transition-delay:.2s}
+.zov.on .zdots:not(.off){transition:opacity .35s .45s}
 .zview{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .zview:active{cursor:grabbing}
 .zcv{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -162,11 +169,12 @@ html.locked,html.locked body{overflow:hidden}
 .zsrc summary{cursor:pointer;list-style:none;display:inline-block;padding:6px 0;text-decoration:underline;text-underline-offset:2px}
 .zsrc summary::-webkit-details-marker{display:none}
 /* phones: the stage is exactly as tall as the painting, so no black bands above and below */
-@media(max-width:899px){.zov{grid-template-rows:auto minmax(0,1fr);background:var(--paper)}.zview{height:var(--zh,60vh);background:#141516}.zsheet{overflow:auto;border-top:0}}
+@media(max-width:899px){.zov{grid-template-rows:auto minmax(0,1fr)}.zov.on{background:var(--paper)}.zview{height:var(--zh,60vh);transition:background-color .45s}.zov.on .zview{background:#141516}.zsheet{overflow:auto;border-top:0}}
 @media(min-width:900px){.zov{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 360px}
+  .zov:not(.on) .zsheet{transform:translateX(100%)}
   .zsheet{border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:32px 28px}
   .zsheet h2{font-size:32px}}
-@media (prefers-reduced-motion:reduce){.zcv.glide,.zcv .zp,.zdots,.zov{transition:none}.zzdot::before,.zd::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.zcv.glide,.zcv.fly,.zcv .zp,.zdots,.zov,.zview,.zsheet,.zx{transition:none!important}.zzdot::before,.zd::before{animation:none}}
 .wfig a,.wsrc a{color:var(--ink)}
 .whead{margin-top:28px}
 .wt{margin:0;font-family:"Cormorant Garamond","Noto Serif TC",Georgia,serif;font-weight:400;font-size:clamp(34px,6.4vw,56px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
@@ -1123,12 +1131,26 @@ const Zm=(()=>{
     cv.querySelectorAll('.zp').forEach(p=>p.remove()); patches=[];
     z.spots.forEach((s,k)=>{ if(!s.p) { patches[k]=document.createElement('i'); return; } const im=document.createElement('img'); im.src=s.p; im.alt=''; im.className='zp';
       Object.assign(im.style,{left:s.r[0]*100+'%',top:s.r[1]*100+'%',width:s.r[2]*100+'%',height:s.r[3]*100+'%'}); cv.appendChild(im); patches[k]=im; });
-    base.src=z.lo; tip.innerHTML=B('Pinch or drag to look around','兩指放大、拖動，看看周圍');
-    ov.hidden=false; requestAnimationFrame(()=>ov.classList.add('on'));
-    measure(); placeDots(); rest(clamp(frameOf([0,0,1,1],1))); overview(false);
-    if(i>=0) setTimeout(()=>go(i),reduce?0:250);
+    /* start with the picture already on screen (cached), then swap in the sharper one */
+    const si=srcImg(); base.src=si?si.currentSrc||si.src:z.lo;
+    const lo=new Image(); lo.onload=()=>{ if(z===ZOOM[wid]&&!hiLoaded) base.src=lo.src; }; lo.src=z.lo;
+    tip.innerHTML=B('Pinch or drag to look around','兩指放大、拖動，看看周圍');
+    ov.hidden=false; measure(); placeDots(); rest(clamp(frameOf([0,0,1,1],1))); overview(false); clearTimeout(settleT);
+    const t=toSrc();
+    if(t){ cv.classList.remove('fly','glide'); cv.style.transform=t; void cv.offsetWidth;
+      requestAnimationFrame(()=>{ cv.classList.add('fly'); cv.style.transform='none'; ov.classList.add('on'); });
+      setTimeout(()=>cv.classList.remove('fly'),600); }
+    else requestAnimationFrame(()=>ov.classList.add('on'));
+    if(i>=0) setTimeout(()=>go(i),reduce?0:620);
     document.getElementById('zx').focus({preventScroll:true,focusVisible:false}); }
-  function close(){ ov.classList.remove('on'); z=null; setTimeout(()=>{ if(!ov.classList.contains('on')) ov.hidden=true; },250); if(back&&back.focus) back.focus({preventScroll:true}); }
+  /* where the painting sits on the work page (letterboxed inside its image box) */
+  function srcImg(){ return document.querySelector('#workpage .wfig.zz img'); }
+  function toSrc(){ const im=srcImg(); if(!im||reduce) return ''; const r=im.getBoundingClientRect(); if(!r.width||r.bottom<0||r.top>innerHeight) return '';
+    const w=Math.min(r.width,r.height/z.ratio), h=w*z.ratio, x=r.left+(r.width-w)/2, y=r.top+(r.height-h)/2, vr=view.getBoundingClientRect();
+    return `translate(${x-vr.left-L.tx}px,${y-vr.top-L.ty}px) scale(${w/(cw*L.s)})`; }
+  function close(){ clearTimeout(settleT); tip.classList.remove('on'); patches.forEach(p=>p.classList.remove('on')); dots.classList.add('off');
+    const t=toSrc(); if(t){ cv.classList.remove('glide'); cv.classList.add('fly'); cv.style.transform=t; }
+    ov.classList.remove('on'); z=null; setTimeout(()=>{ if(!ov.classList.contains('on')){ ov.hidden=true; cv.classList.remove('fly'); } },t?560:250); if(back&&back.focus) back.focus({preventScroll:true}); }
   sheet.addEventListener('click',e=>{ const b=e.target.closest('[data-zg]'); if(!b) return; b.dataset.zg==='back'?overview(true):go(+b.dataset.zg); });
   dots.addEventListener('click',e=>{ const b=e.target.closest('[data-zg]'); if(b) go(+b.dataset.zg); });
   document.getElementById('zx').addEventListener('click',close);
