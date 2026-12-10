@@ -182,7 +182,7 @@ html.locked,html.locked body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.zcv.glide,.zcv.fly,.zcv .zp,.zdots,.zov,.zview,.zsheet,.zx{transition:none!important}.zzdot::before,.zd::before{animation:none}}
 .wfig a,.wsrc a{color:var(--ink)}
 .whead{margin-top:28px}
-.wt{margin:0;font-family:"Cormorant Garamond","Noto Serif TC",Georgia,serif;font-weight:400;font-size:clamp(34px,6.4vw,56px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.wt{margin:0;font-family:"Cormorant Garamond","Noto Serif TC",Georgia,serif;font-weight:400;font-size:30px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
 .wzh{margin:10px 0 0;font-family:"Noto Serif TC",serif;font-size:17px;letter-spacing:.04em}
 .wzh .tmp{font-family:var(--f-body);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:8px;vertical-align:2px}
 .wmeta{margin:6px 0 0;font-size:14px;color:var(--muted)}
@@ -3701,16 +3701,8 @@ function renderWork(id){
   </nav>`;
   document.title=d.te+' · 藝見 ARTITUDE';
   requestAnimationFrame(placeBar); if(document.fonts) document.fonts.ready.then(placeBar);
-  requestAnimationFrame(fitTitle); if(document.fonts) document.fonts.ready.then(fitTitle);
   if(ZOOM[d.id]){ requestAnimationFrame(zzPlace); const zi=document.querySelector('#workpage .wfig.zz img'); if(zi) zi.addEventListener('load',zzPlace); }
 }
-/* the work title stays on one line: shrink it until it fits, down to 24px; only very long titles wrap */
-function fitTitle(){ const h=document.getElementById('wtitle'); if(!h||!h.clientWidth) return;
-  h.style.fontSize=''; h.style.whiteSpace='nowrap'; let fs=parseFloat(getComputedStyle(h).fontSize);
-  while(h.scrollWidth>h.clientWidth+1&&fs>24){ fs-=1; h.style.fontSize=fs+'px'; }
-  if(h.scrollWidth>h.clientWidth+1) h.style.whiteSpace=''; }
-window.addEventListener('resize',()=>{ if(!document.getElementById('wov').hidden) fitTitle(); });
-document.addEventListener('click',e=>{ if(e.target.closest('[data-setlang]')) requestAnimationFrame(fitTitle); });
 function resetTitle(){ document.title='藝見 ARTITUDE';
 }
 /* pages in one file: home (#), timeline (#timeline), work (#w12) */
