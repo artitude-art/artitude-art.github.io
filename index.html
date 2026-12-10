@@ -161,6 +161,8 @@ html.locked,html.locked body{overflow:hidden}
 .zsrc a{color:inherit}
 .zsrc summary{cursor:pointer;list-style:none;display:inline-block;padding:6px 0;text-decoration:underline;text-underline-offset:2px}
 .zsrc summary::-webkit-details-marker{display:none}
+/* phones: the stage is exactly as tall as the painting, so no black bands above and below */
+@media(max-width:899px){.zov{grid-template-rows:auto minmax(0,1fr);background:var(--paper)}.zview{height:var(--zh,60vh);background:#141516}.zsheet{overflow:auto;border-top:0}}
 @media(min-width:900px){.zov{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 360px}
   .zsheet{border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:32px 28px}
   .zsheet h2{font-size:32px}}
@@ -1091,7 +1093,7 @@ const Zm=(()=>{
   let z=null, id='', W=0,H=0,cw=0,ch=0,fit=1, L={tx:0,ty:0,s:1}, V={tx:0,ty:0,s:1}, cur=-1, settleT=0, hiLoaded=false, patches=[], back=null;
   /* L = how the painting is laid out (drawn sharp at that size); V = what is on screen.
      Moving uses a transform from L to V; once still, the layout is set to V so the browser redraws it sharp. */
-  function measure(){ W=view.clientWidth; H=view.clientHeight; cw=W; ch=W*z.ratio; fit=Math.min(W/cw,H/ch); }
+  function measure(){ if(innerWidth<900) ov.style.setProperty('--zh',Math.round(Math.min(innerWidth*z.ratio,innerHeight*.68))+'px'); W=view.clientWidth; H=view.clientHeight; cw=W; ch=W*z.ratio; fit=Math.min(W/cw,H/ch); }
   function frameOf(r,pad){ const [x,y,w,h]=r, s=Math.min(W/(w*cw),H/(h*ch))*pad; return {s,tx:W/2-s*(x+w/2)*cw,ty:H/2-s*(y+h/2)*ch}; }
   function clamp(v){ const s=Math.max(fit,Math.min(fit*30,v.s)), pw=cw*s, ph=ch*s;
     return {s, tx:pw<=W?(W-pw)/2:Math.min(0,Math.max(W-pw,v.tx)), ty:ph<=H?(H-ph)/2:Math.min(0,Math.max(H-ph,v.ty))}; }
