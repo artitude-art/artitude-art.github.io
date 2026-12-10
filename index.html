@@ -124,7 +124,8 @@ html.locked,html.locked body{overflow:hidden}
 .lbl.xs{padding:0}.lbl.xs .lab{height:60%;padding:0}
 .noimg-s{display:block;width:52px;height:64px;border:1px solid var(--line)}
 /* every artwork sits in the same fixed-height frame; the painting is scaled whole, never cropped */
-.wfig img{display:block;width:100%;height:clamp(320px,58vh,540px);object-fit:contain;object-position:center}
+/* the box hugs the painting: wide paintings get no empty band above and below; tall ones are capped in height */
+.wfig img{display:block;width:100%;height:auto;max-height:clamp(320px,58vh,540px);object-fit:contain;object-position:center}
 .wfig figcaption{font-size:12px;color:var(--muted);margin-top:8px}
 /* close-up explore: dots on the work image open a full-screen viewer (only works listed in ZOOM) */
 .wfig.zz{position:relative}
