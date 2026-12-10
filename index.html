@@ -161,14 +161,14 @@ html.locked,html.locked body{overflow:hidden}
 .ztip{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:6px 12px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
 .ztip.on{opacity:1}
 .zsheet{background:var(--paper);padding:16px max(18px,4vw) calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-.zsheet h2{font:400 26px/1.15 var(--f-display),"Noto Serif TC",Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.zsheet h2{font:400 26px/1.15 var(--f-display),"Noto Serif TC",Georgia,serif;margin:0 0 14px;text-wrap:balance}
 .zsheet .zby{color:var(--muted);font-size:13px;margin:0 0 8px}
-.zsheet p{margin:0 0 6px;font-size:15px}
-.zlab{color:var(--accent);font-size:13px;font-weight:500;margin-right:6px}
-.zrow{display:flex;gap:10px;margin-top:10px}
+.zsheet p{margin:0 0 16px;font-size:15px;line-height:1.7}
+.zlab{display:block;color:var(--accent);font-size:12px;font-weight:500;letter-spacing:.06em;margin:0 0 4px}
+.zrow{display:flex;gap:10px;margin-top:22px}
 .zrow button{flex:1 1 0;min-height:44px;font-size:15px;font-weight:500;border:1px solid var(--line);background:none;padding:0 12px}
 .zrow button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.zsrc{font-size:12px;color:var(--muted);margin-top:8px}
+.zsrc{font-size:12px;color:var(--muted);margin-top:14px}
 .zsrc a{color:inherit}
 .zsrc summary{cursor:pointer;list-style:none;display:inline-block;padding:6px 0;text-decoration:underline;text-underline-offset:2px}
 .zsrc summary::-webkit-details-marker{display:none}
@@ -3852,7 +3852,7 @@ const Zm=(()=>{
     patches.forEach((p,k)=>p.classList.toggle('on',k===i));
     show(clamp(frameOf(s.r,.92)),true);
     setTimeout(()=>{ if(cur===i){ tip.classList.add('on'); setTimeout(()=>tip.classList.remove('on'),2600); } },1300);
-    sheet.innerHTML=`<h2>${B(s.t[0],s.t[1])}</h2><p><span class="zlab">${B('What you see','你看到的')}</span>${B(s.see[0],s.see[1])}</p><p><span class="zlab">${B('The museum says','美術館說')}</span>${B(s.mus[0],s.mus[1])}</p>
+    sheet.innerHTML=`<h2>${B(s.t[0],s.t[1])}</h2><p><span class="zlab">${B('Look','細看')}</span>${B(s.see[0],s.see[1])}</p><p><span class="zlab">${B('Museum note','館方說明')}</span>${B(s.mus[0],s.mus[1])}</p>
       <div class="zrow"><button type="button" data-zg="back">${B('← Whole painting','← 整幅畫')}</button><button class="pri" type="button" data-zg="${(i+1)%z.spots.length}">${B('Next →','下一個 →')}</button></div>
       <details class="zsrc"><summary>${B('Sources','資料來源')}</summary>${B(z.src[0],z.src[1])}</details>`; }
   function layout(){ if(!z) return; measure(); placeDots(); rest(cur>=0?clamp(frameOf(z.spots[cur].r,.92)):clamp(frameOf([0,0,1,1],1))); }
