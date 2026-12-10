@@ -137,6 +137,10 @@ html.locked,html.locked body{overflow:hidden}
 .zov.on{background:#141516}
 /* opening: the painting flies from its spot on the work page, the note sheet slides up, the dots arrive last */
 .zcv.fly{transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+/* while flying: one painting only (the page copy is hidden) and nothing clips it */
+.wfig.zz.away img,.wfig.zz.away .zzdots{visibility:hidden}
+.zov.flying .zview{overflow:visible;z-index:3}
+.zov.flying .zsheet{position:relative;z-index:1}
 .zsheet,.zx{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .zov:not(.on) .zsheet{transform:translateY(100%)}
 .zov:not(.on) .zx,.zov:not(.on) .zdots{opacity:0}
@@ -1136,10 +1140,10 @@ const Zm=(()=>{
     const lo=new Image(); lo.onload=()=>{ if(z===ZOOM[wid]&&!hiLoaded) base.src=lo.src; }; lo.src=z.lo;
     tip.innerHTML=B('Pinch or drag to look around','兩指放大、拖動，看看周圍');
     ov.hidden=false; measure(); placeDots(); rest(clamp(frameOf([0,0,1,1],1))); overview(false); clearTimeout(settleT);
-    const t=toSrc();
-    if(t){ cv.classList.remove('fly','glide'); cv.style.transform=t; void cv.offsetWidth;
+    const t=toSrc(), fig=si&&si.closest('.wfig'); if(fig) fig.classList.add('away');
+    if(t){ ov.classList.add('flying'); cv.classList.remove('fly','glide'); cv.style.transform=t; void cv.offsetWidth;
       requestAnimationFrame(()=>{ cv.classList.add('fly'); cv.style.transform='none'; ov.classList.add('on'); });
-      setTimeout(()=>cv.classList.remove('fly'),600); }
+      setTimeout(()=>{ cv.classList.remove('fly'); ov.classList.remove('flying'); },600); }
     else requestAnimationFrame(()=>ov.classList.add('on'));
     if(i>=0) setTimeout(()=>go(i),reduce?0:620);
     document.getElementById('zx').focus({preventScroll:true,focusVisible:false}); }
@@ -1149,8 +1153,11 @@ const Zm=(()=>{
     const w=Math.min(r.width,r.height/z.ratio), h=w*z.ratio, x=r.left+(r.width-w)/2, y=r.top+(r.height-h)/2, vr=view.getBoundingClientRect();
     return `translate(${x-vr.left-L.tx}px,${y-vr.top-L.ty}px) scale(${w/(cw*L.s)})`; }
   function close(){ clearTimeout(settleT); tip.classList.remove('on'); patches.forEach(p=>p.classList.remove('on')); dots.classList.add('off');
-    const t=toSrc(); if(t){ cv.classList.remove('glide'); cv.classList.add('fly'); cv.style.transform=t; }
-    ov.classList.remove('on'); z=null; setTimeout(()=>{ if(!ov.classList.contains('on')){ ov.hidden=true; cv.classList.remove('fly'); } },t?560:250); if(back&&back.focus) back.focus({preventScroll:true}); }
+    /* if zoomed in, swap the huge sharp layout for the small one (scaled to look the same) so the flight back stays light */
+    if(z&&V.s>fit*1.01){ const now=V, o=clamp(frameOf([0,0,1,1],1)); rest(o); cv.style.transform=`translate(${now.tx-o.tx}px,${now.ty-o.ty}px) scale(${now.s/o.s})`; void cv.offsetWidth; }
+    const t=z?toSrc():'', fig=document.querySelector('#workpage .wfig.zz');
+    if(t){ ov.classList.add('flying'); cv.classList.remove('glide'); cv.classList.add('fly'); cv.style.transform=t; }
+    ov.classList.remove('on'); z=null; setTimeout(()=>{ if(fig) fig.classList.remove('away'); if(!ov.classList.contains('on')){ ov.hidden=true; ov.classList.remove('flying'); cv.classList.remove('fly'); } },t?570:250); if(back&&back.focus) back.focus({preventScroll:true}); }
   sheet.addEventListener('click',e=>{ const b=e.target.closest('[data-zg]'); if(!b) return; b.dataset.zg==='back'?overview(true):go(+b.dataset.zg); });
   dots.addEventListener('click',e=>{ const b=e.target.closest('[data-zg]'); if(b) go(+b.dataset.zg); });
   document.getElementById('zx').addEventListener('click',close);
